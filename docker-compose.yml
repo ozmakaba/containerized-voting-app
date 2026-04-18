@@ -1,0 +1,66 @@
+services:
+  frontend:
+    build: ./Frontend
+    ports: 
+    - "8080:8080"
+    networks:
+    - frontend-net
+    environment:
+    - API_URL=http://backend:5000
+    depends_on:
+      - db
+
+  backend:
+    build: ./Backend
+    ports:
+      - "5000:5000"
+    networks:
+      - backend-net
+      - frontend-net
+    environment:
+      - DB_HOST=db
+      - DB_NAME=votingapp
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    depends_on:
+       db:
+         condition: service_healthy
+
+
+
+  db:
+   image: postgres:16.13-alpine
+   networks:
+    - backend-net
+   environment:
+    POSTGRES_DB: votingapp
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+   volumes:
+    - db-data:/var/lib/postgresql/data
+   healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+    start_period: 5s
+
+networks:
+  frontend-net:
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+          gateway: 10.0.0.1
+
+  backend-net:
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+          gateway: 10.0.1.1
+volumes:
+  db-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ${PWD}/data/postgres
+      o: bind

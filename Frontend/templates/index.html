@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voting App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🐾 Vote Now</h1>
+
+    <form action="/vote" method="POST">
+        <button class="cat" name="option" value="cats">🐱 Cats</button>
+        <button class="dog" name="option" value="dogs">🐶 Dogs</button>
+    </form>
+
+    <h2>Results</h2>
+    <p>🐱 Cats: {{ results.get('cats', 0) }}</p>
+    <p>🐶 Dogs: {{ results.get('dogs', 0) }}</p>
+</div>
+
+</body>
+</html>
